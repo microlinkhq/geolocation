@@ -33,10 +33,34 @@ const MADRID = {
   'x-vercel-ip-timezone': 'Europe/Madrid'
 }
 
+const VERCEL_CREDENTIALS = {
+  forwarded: 'for=80.58.139.12;host=geolocation.microlink.io;proto=https;sig=secret',
+  'x-vercel-oidc-token': 'secret',
+  'x-vercel-proxy-signature': 'Bearer secret',
+  'x-vercel-sc-headers': '{"Authorization":"Bearer secret"}',
+  'x-vercel-added-later': 'secret',
+  'x-vercel-id-token': 'secret',
+  'x-vercel-forwarded-for-signature': 'secret',
+  'x-vercel-sc-x-vercel-id': 'secret'
+}
+
+const VISITOR = {
+  'x-foo': 'bar',
+  'cf-connecting-ip': '80.58.139.12',
+  'x-vercel-forwarded-for': '80.58.139.12',
+  'x-vercel-id': 'cdg1::abc',
+  'x-vercel-ip-city': 'Madrid'
+}
+
 test('/headers echoes request headers', async t => {
   const { status, body } = await json(await headers(request('/headers', { 'x-foo': 'bar' })))
   t.is(status, 200)
   t.is(body['x-foo'], 'bar')
+})
+
+test('/headers hides the credentials Vercel adds to a request', async t => {
+  const { body } = await json(await headers(request('/headers', { ...VISITOR, ...VERCEL_CREDENTIALS })))
+  t.deepEqual(body, VISITOR)
 })
 
 test('/airports lists airports', async t => {
@@ -96,6 +120,24 @@ test('/ returns an empty city when city and coordinates are missing', async t =>
 test('/?headers includes request headers', async t => {
   const { body } = await json(await geolocation(request('/?headers', MADRID)))
   t.is(body.headers['x-vercel-ip-city'], 'Madrid')
+})
+
+test('/?headers hides the credentials Vercel adds to a request', async t => {
+  const { body } = await json(
+    await geolocation(request('/?headers', { ...MADRID, ...VERCEL_CREDENTIALS }))
+  )
+  t.deepEqual(body.headers, MADRID)
+})
+
+test.serial('/?headers echoes the real request headers in development', async t => {
+  const { NODE_ENV } = process.env
+  process.env.NODE_ENV = 'development'
+  t.teardown(() => {
+    if (NODE_ENV === undefined) delete process.env.NODE_ENV
+    else process.env.NODE_ENV = NODE_ENV
+  })
+  const { body } = await json(await geolocation(request('/?headers', { 'x-foo': 'bar' })))
+  t.deepEqual(body.headers, { 'x-foo': 'bar' })
 })
 
 test('/ sends CORS headers', async t => {

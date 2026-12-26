@@ -19,7 +19,8 @@ The following routes are exposed:
   It returns countries data. This endpoint allows to filter by alpha2, alpha3 or numeric.
 
 - [`/headers`](https://geolocation.microlink.io/headers) –
-  It returns incoming headers.
+  It returns incoming headers, except `forwarded` and any `x-vercel-*` header other than
+  `x-vercel-ip-*`, `x-vercel-id` and `x-vercel-forwarded-for`, since Vercel puts credentials there.
 
 ## License
 
