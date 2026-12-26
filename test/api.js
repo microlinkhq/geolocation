@@ -129,6 +129,17 @@ test('/?headers hides the credentials Vercel adds to a request', async t => {
   t.deepEqual(body.headers, MADRID)
 })
 
+test.serial('/?headers echoes the real request headers in development', async t => {
+  const { NODE_ENV } = process.env
+  process.env.NODE_ENV = 'development'
+  t.teardown(() => {
+    if (NODE_ENV === undefined) delete process.env.NODE_ENV
+    else process.env.NODE_ENV = NODE_ENV
+  })
+  const { body } = await json(await geolocation(request('/?headers', { 'x-foo': 'bar' })))
+  t.deepEqual(body.headers, { 'x-foo': 'bar' })
+})
+
 test('/ sends CORS headers', async t => {
   const response = await geolocation(request('/', MADRID))
   t.is(response.headers.get('access-control-allow-origin'), '*')

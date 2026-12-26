@@ -81,7 +81,7 @@ export const GET = async req => {
   }
 
   if (searchParams.get('headers') !== null) {
-    payload.headers = publicHeaders(headers)
+    payload.headers = publicHeaders(Object.fromEntries(req.headers))
   }
 
   if (searchParams.get('asn') !== null) {
