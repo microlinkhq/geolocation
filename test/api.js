@@ -38,7 +38,10 @@ const VERCEL_CREDENTIALS = {
   'x-vercel-oidc-token': 'secret',
   'x-vercel-proxy-signature': 'Bearer secret',
   'x-vercel-sc-headers': '{"Authorization":"Bearer secret"}',
-  'x-vercel-added-later': 'secret'
+  'x-vercel-added-later': 'secret',
+  'x-vercel-id-token': 'secret',
+  'x-vercel-forwarded-for-signature': 'secret',
+  'x-vercel-sc-x-vercel-id': 'secret'
 }
 
 const VISITOR = {
