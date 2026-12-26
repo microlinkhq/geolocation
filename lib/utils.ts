@@ -77,6 +77,16 @@ export const getHeaders = (payload: Record<string, string>): Record<string, stri
   }
 }
 
+const PUBLIC_VERCEL_HEADER = /^x-vercel-(?:ip-|id$|forwarded-for$)/
+
+const isPublicHeader = (name: string): boolean =>
+  name !== 'forwarded' && (!name.startsWith('x-vercel-') || PUBLIC_VERCEL_HEADER.test(name))
+
+export const publicHeaders = (headers: Headers): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(getHeaders(Object.fromEntries(headers))).filter(([name]) => isPublicHeader(name))
+  )
+
 export const getQuery = (req: Request): { pathname: string, searchParams: URLSearchParams } => {
   const [pathname, search] = req.url.split('?')
   return { pathname, searchParams: new URLSearchParams(search) }

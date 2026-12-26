@@ -5,7 +5,7 @@ import { toCity } from '@/lib/city'
 import countries from '@/data/countries.json'
 import airports from '@/data/airports.json'
 
-import { corsHeaders, sendJSON, getHeaders, getQuery } from '@/lib/utils'
+import { corsHeaders, sendJSON, getHeaders, getQuery, publicHeaders } from '@/lib/utils'
 
 export const dynamic = 'force-dynamic'
 
@@ -81,7 +81,7 @@ export const GET = async req => {
   }
 
   if (searchParams.get('headers') !== null) {
-    payload.headers = Object.fromEntries(req.headers)
+    payload.headers = publicHeaders(req.headers)
   }
 
   if (searchParams.get('asn') !== null) {
